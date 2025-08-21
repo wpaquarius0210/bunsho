@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>文章の並び替えゲーム（タッチ対応・複数問題）</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; }
+    .word { display: inline-block; padding: 10px; margin: 5px; background: #f0f0f0; border: 1px solid #ccc; cursor: pointer; }
+    #sentence { min-height: 50px; border: 2px dashed #aaa; padding: 10px; margin-top: 20px; }
+    #result { margin-top: 20px; font-size: 1.2em; font-weight: bold; }
+    button { margin: 10px; padding: 10px 20px; font-size: 1em; }
+  </style>
+</head>
+<body>
+  <h1>文章の並び替えゲーム（タッチ対応）</h1>
+  <p id="instruction"></p>
+
+  <div id="words"></div>
+  <div id="sentence"></div>
+  <button onclick="undoLast()">もどる</button>
+  <button onclick="checkAnswer()">こたえをかくにん</button>
+  <button onclick="nextQuestion()">つぎのもんだい</button>
+  <div id="result"></div>
+
+  <script>
+    const questions = [
+      ['わたし', 'は', 'がっこう', 'に', 'いきます'],
+      ['ねこ', 'が', 'ベッド', 'で', 'ねています'],
+      ['きょう', 'は', 'あめ', 'が', 'ふっています'],
+      ['ともだち', 'と', 'サッカー', 'を', 'しました'],
+      ['おかあさん', 'に', 'てがみ', 'を', 'かきました'],
+      ['いぬ', 'が', 'にわ', 'で', 'あそんでいます'],
+      ['わたし', 'の', 'なまえ', 'は', 'たろう', 'です'],
+      ['きのう', 'は', 'やま', 'に', 'いきました'],
+      ['せんせい', 'が', 'ほん', 'を', 'よみました'],
+      ['あさ', 'ごはん', 'を', 'たべました'],
+      ['くるま', 'が', 'はやく', 'はしります'],
+      ['ともだち', 'に', 'プレゼント', 'を', 'あげました'],
+      ['きょうしつ', 'で', 'べんきょう', 'を', 'します'],
+      ['でんしゃ', 'に', 'のって', 'がっこう', 'へ', 'いきます'],
+      ['そら', 'に', 'くも', 'が', 'うかんでいます'],
+      ['はな', 'が', 'きれい', 'に', 'さいています'],
+      ['おとうさん', 'と', 'こうえん', 'へ', 'いきました'],
+      ['じしょ', 'で', 'ことば', 'を', 'しらべました'],
+      ['ともだち', 'と', 'いっしょ', 'に', 'あそびました'],
+      ['おべんとう', 'を', 'つくって', 'もって', 'いきました']
+    ];
+
+    let currentIndex = 0;
+    let history = [];
+
+    function loadQuestion(index) {
+      const wordsContainer = document.getElementById('words');
+      const sentenceContainer = document.getElementById('sentence');
+      const instruction = document.getElementById('instruction');
+      const result = document.getElementById('result');
+
+      wordsContainer.innerHTML = '';
+      sentenceContainer.innerHTML = '';
+      result.textContent = '';
+      history = [];
+
+      const shuffled = [...questions[index]].sort(() => Math.random() - 0.5);
+      instruction.textContent = '正しい順番に並べてください';
+
+      shuffled.forEach(word => {
+        const el = document.createElement('div');
+        el.className = 'word';
+        el.textContent = word;
+        el.onclick = () => {
+          const newWord = document.createElement('span');
+          newWord.textContent = word;
+          newWord.className = 'word';
+          sentenceContainer.appendChild(newWord);
+          history.push(word);
+          el.remove();
+        };
+        wordsContainer.appendChild(el);
+      });
+    }
+
+    function checkAnswer() {
+      const correct = questions[currentIndex];
+      const userAnswer = Array.from(document.getElementById('sentence').children).map(el => el.textContent);
+      const result = document.getElementById('result');
+      if (JSON.stringify(userAnswer) === JSON.stringify(correct)) {
+        result.textContent = '正解！よくできました！';
+        result.style.color = 'green';
+      } else {
+        result.textContent = 'ちがいます。もういちどやってみよう！';
+        result.style.color = 'red';
+      }
+    }
+
+    function undoLast() {
+      const sentenceContainer = document.getElementById('sentence');
+      const wordsContainer = document.getElementById('words');
+      if (history.length > 0) {
+        const last = history.pop();
+        const el = document.createElement('div');
+        el.className = 'word';
+        el.textContent = last;
+        el.onclick = () => {
+          const newWord = document.createElement('span');
+          newWord.textContent = last;
+          newWord.className = 'word';
+          sentenceContainer.appendChild(newWord);
+          history.push(last);
+          el.remove();
+        };
+        wordsContainer.appendChild(el);
+        sentenceContainer.lastChild.remove();
+      }
+    }
+
+    function nextQuestion() {
+      currentIndex = (currentIndex + 1) % questions.length;
+      loadQuestion(currentIndex);
+    }
+
+    window.onload = () => loadQuestion(currentIndex);
+  </script>
+</body>
+</html>
